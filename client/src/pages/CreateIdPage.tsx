@@ -2,674 +2,540 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  Building2,
-  Wrench,
-  User as UserIcon,
-  MessageSquare,
-  CheckCircle2,
-  ArrowRight,
-  ShieldCheck,
-  MapPin,
-  Sparkles,
-  Phone,
-  Coins,
-  HeartHandshake,
-  QrCode,
-  Check,
-  Star,
-  Zap,
+  Building2, Wrench, User as UserIcon, ArrowRight, ShieldCheck,
+  MapPin, Phone, Check, Upload, FileText, AlertCircle, CheckCircle2, Info
 } from 'lucide-react';
+
+const NGO_CATEGORIES = [
+  { value: 'OLD_AGE_HOME', label: 'Old Age Home (Vriddhashram)' },
+  { value: 'ORPHANAGE', label: 'Orphanage & Children Home' },
+  { value: 'FOOD_RESCUE', label: 'Food Rescue & Meal Bank' },
+  { value: 'CLOTH_BANK', label: 'Clothes & Warmth Bank' },
+  { value: 'EDUCATION', label: 'Student Book Bank & Trust' },
+];
+
+const SKILLS = [
+  { value: 'PLUMBER', label: 'Plumber (Nal Mistri)' },
+  { value: 'ELECTRICIAN', label: 'Certified Electrician (Bijli Mistri)' },
+  { value: 'HARDWARE', label: 'PC, Laptop & Hardware Diagnostics' },
+  { value: 'CARPENTER', label: 'Carpenter (Badhai Mistri)' },
+  { value: 'APPLIANCE', label: 'Cooler & Geyser Repair' },
+];
+
+const WISHLIST_OPTIONS = [
+  'Winter Clothes', 'Blankets & Quilts', 'Cooked Food / Ration',
+  'Walking Sticks', 'Medical Supplies', 'Engineering Books',
+  'School Bags', 'Wheelchairs',
+];
 
 export const CreateIdPage: React.FC = () => {
   const { signup } = useAuth();
   const navigate = useNavigate();
 
   const [entityType, setEntityType] = useState<'NGO' | 'SKILLED_WORKER' | 'INDIVIDUAL'>('NGO');
-
-  // Common Fields
-  const [name, setName] = useState('Aastha Vriddhashram (Old Age Home)');
-  const [email, setEmail] = useState(`shelter.${Date.now().toString().slice(-4)}@openhand.org`);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('password123');
-  const [phone, setPhone] = useState('+91 98260 77112');
-  const [city, setCity] = useState('Indore');
-  const [locality, setLocality] = useState('14/2 Old Palasia, Indore');
-
-  // WhatsApp Alert Preferences
+  const [phone, setPhone] = useState('');
+  const [locality, setLocality] = useState('');
   const [whatsappNotifications, setWhatsappNotifications] = useState(true);
-  const [whatsappNumber, setWhatsappNumber] = useState('+91 98260 77112');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
 
-  // NGO Specific Fields
+  // NGO
   const [ngoCategory, setNgoCategory] = useState('OLD_AGE_HOME');
-  const [wishlistTags, setWishlistTags] = useState<string[]>([
-    'Winter Clothes',
-    'Blankets & Quilts',
-    'Walking Sticks',
-  ]);
+  const [wishlistTags, setWishlistTags] = useState<string[]>([]);
+  const [darpanId, setDarpanId] = useState('');
+  const [regCertFile, setRegCertFile] = useState<File | null>(null);
 
-  // Skilled Worker Specific Fields
+  // Worker
   const [primarySkill, setPrimarySkill] = useState('PLUMBER');
-  const [visitFee, setVisitFee] = useState<number>(150);
-  const [experience, setExperience] = useState('10 years in Indore');
-  const [workerSpecialization, setWorkerSpecialization] = useState(
-    'Leaking pipes, tap replacements, Sintex tank valves'
-  );
+  const [visitFee, setVisitFee] = useState(150);
+  const [experience, setExperience] = useState('');
+  const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
+  const [aadhaarShareCode, setAadhaarShareCode] = useState('');
+  const [aadhaarVerified, setAadhaarVerified] = useState(false);
+  const [aadhaarLoading, setAadhaarLoading] = useState(false);
+  const [aadhaarError, setAadhaarError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
-  const availableWishlistOptions = [
-    'Winter Clothes',
-    'Blankets & Quilts',
-    'Cooked Food / Ration',
-    'Walking Sticks',
-    'Medical Supplies',
-    'Engineering Books',
-    'School Bags',
-    'Wheelchairs',
-  ];
-
-  const handleToggleWishlist = (tag: string) => {
-    if (wishlistTags.includes(tag)) {
-      setWishlistTags(wishlistTags.filter((t) => t !== tag));
-    } else {
-      setWishlistTags([...wishlistTags, tag]);
-    }
+  const handleWishlist = (tag: string) => {
+    setWishlistTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
   };
 
-  const handleQuickDemoFill = (type: 'NGO' | 'ELECTRICIAN' | 'PLUMBER') => {
-    if (type === 'NGO') {
-      setEntityType('NGO');
-      setName('Aastha Vriddhashram (Old Age Home)');
-      setEmail(`aastha.${Date.now().toString().slice(-4)}@openhand.org`);
-      setPhone('+91 98260 77112');
-      setWhatsappNumber('+91 98260 77112');
-      setLocality('14/2 Old Palasia, Indore');
-      setNgoCategory('OLD_AGE_HOME');
-      setWishlistTags(['Winter Clothes', 'Blankets & Quilts', 'Walking Sticks', 'Medical Supplies']);
-    } else if (type === 'ELECTRICIAN') {
-      setEntityType('SKILLED_WORKER');
-      setName('Vikram Sharma');
-      setEmail(`vikram.${Date.now().toString().slice(-4)}@openhand.org`);
-      setPhone('+91 98263 44556');
-      setWhatsappNumber('+91 98263 44556');
-      setLocality('Palasia Square, Indore');
-      setPrimarySkill('ELECTRICIAN');
-      setVisitFee(200);
-      setExperience('9 years in Indore');
-      setWorkerSpecialization('MCB breaker tripping, Havells wiring, fan regulators, short circuits');
-    } else {
-      setEntityType('SKILLED_WORKER');
-      setName('Rameshwar "Ramesh" Kumar');
-      setEmail(`rameshwar.${Date.now().toString().slice(-4)}@openhand.org`);
-      setPhone('+91 98261 78901');
-      setWhatsappNumber('+91 98261 78901');
-      setLocality('Near Geeta Bhawan, Indore');
-      setPrimarySkill('PLUMBER');
-      setVisitFee(150);
-      setExperience('12 years in Indore');
-      setWorkerSpecialization('Leaking pipes, tap replacements, Sintex tank valves, geyser inlets');
+  const handleAadhaarVerify = async () => {
+    if (!aadhaarFile || !aadhaarShareCode || aadhaarShareCode.length !== 4) {
+      setAadhaarError('Please upload the Aadhaar XML zip file and enter your 4-digit share code.');
+      return;
+    }
+    setAadhaarLoading(true);
+    setAadhaarError(null);
+    try {
+      const token = localStorage.getItem('auth_token');
+      const formData = new FormData();
+      formData.append('file', aadhaarFile);
+      formData.append('shareCode', aadhaarShareCode);
+      const res = await fetch('/api/auth/verify-aadhaar-xml', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAadhaarVerified(true);
+      } else {
+        setAadhaarError(data.error?.message || 'Aadhaar verification failed. Please check your file and share code.');
+      }
+    } catch {
+      setAadhaarError('Network error. Please try again.');
+    } finally {
+      setAadhaarLoading(false);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!phone || phone.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid mobile number.');
+      return;
+    }
+    if (entityType === 'NGO' && !darpanId) {
+      setError('Darpan ID is required for NGO registration.');
+      return;
+    }
     setLoading(true);
     setError(null);
-
     try {
       const payload: any = {
-        name: name.trim() || (entityType === 'NGO' ? 'Indore Community Care' : 'OpenHand Member'),
-        email: email.trim() || `user.${Date.now()}@openhand.org`,
-        password,
-        phone,
-        city,
-        entityType,
+        name, email, password, phone,
+        city: 'Indore', entityType,
         whatsappNotifications,
         whatsappNumber: whatsappNotifications ? (whatsappNumber || phone) : undefined,
       };
-
       if (entityType === 'NGO') {
         payload.role = 'ORGANIZATION';
         payload.ngoCategory = ngoCategory;
         payload.wishlistTags = wishlistTags.join(', ');
-        payload.bio = `${name} • Verified Shelter/NGO in ${locality}. Wishlist: ${wishlistTags.join(', ')}`;
+        payload.darpanId = darpanId;
+        payload.bio = `${name} • Verified NGO in ${locality}`;
       } else if (entityType === 'SKILLED_WORKER') {
         payload.role = 'HELPER';
         payload.primarySkill = primarySkill;
-        payload.visitFee = Number(visitFee) || 150;
-        payload.bio = `${primarySkill} specialist (${experience}). ${workerSpecialization}`;
-        payload.skills = [primarySkill, 'General Diagnostics'];
+        payload.visitFee = Number(visitFee);
+        payload.bio = `${primarySkill} specialist (${experience}). Based in ${locality}`;
       } else {
         payload.role = 'USER';
-        payload.bio = `Indore campus student & community member (${locality})`;
+      }
+      await signup(payload);
+
+      // After signup, submit darpan ID if NGO
+      if (entityType === 'NGO' && darpanId) {
+        const token = localStorage.getItem('auth_token');
+        await fetch('/api/auth/submit-darpan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ darpanId }),
+        });
       }
 
-      await signup(payload);
-      navigate('/my-matches');
+      setSubmitted(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to create OpenHand ID. Please try again.');
+      setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="bg-[#F8FAFC] min-h-screen py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8 font-sans selection:bg-emerald-100 selection:text-emerald-900">
-      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-2 sm:space-y-3 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Indore Civic Directory & Direct WhatsApp Notifications</span>
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-[#F5F2EC] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white border border-[#DEDCD4] p-8 text-center space-y-5">
+          <div className="w-14 h-14 bg-[#E8EFE8] border border-[#CCD8CD] flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-7 h-7 text-[#35664D]" />
           </div>
-          <h1 className="text-2xl sm:text-5xl font-black text-slate-900 tracking-tight">
-            Create Your Indore Civic ID
+          <h1 className="text-2xl font-semibold text-[#242923]">
+            {entityType === 'NGO' ? 'Application Submitted!' : 'OpenHand ID Created!'}
           </h1>
-          <p className="text-xs sm:text-base text-slate-600 leading-relaxed">
-            Register as a <strong>Verified NGO/Shelter</strong> or a <strong>Skilled Technician</strong>.
-            We match incoming donation items or repair orders and ping your phone directly on{' '}
-            <strong className="text-emerald-800">WhatsApp</strong> in real-time.
+          <p className="text-sm leading-6 text-[#656B64]">
+            {entityType === 'NGO'
+              ? `Your NGO registration is under review. We’ll review the Darpan ID you provided and update your profile status.`
+              : 'Your ID has been created. You can now receive matching alerts on WhatsApp.'}
+          </p>
+          {entityType === 'NGO' && (
+            <div className="p-4 bg-[#F7F5ED] border border-[#DED8C5] text-xs text-[#655B3F] text-left">
+              <strong>Pending verification:</strong> Your profile will remain pending until an administrator reviews the registration.
+            </div>
+          )}
+          <button
+            onClick={() => navigate('/my-matches')}
+            className="w-full py-3 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors"
+          >
+            View Matching Requests →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F2EC] py-8 px-4 sm:py-12">
+      <div className="max-w-5xl mx-auto space-y-7">
+        {/* Header */}
+        <div className="max-w-2xl space-y-3">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#35664D]">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Indore community profiles</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#242923]">Create an OpenHand ID</h1>
+          <p className="text-sm sm:text-base leading-6 text-[#656B64] max-w-xl">
+            Set up a profile for your shelter, trade, or community account. Choose what fits and add the details for that role.
           </p>
         </div>
 
-        {/* Quick Demo Pre-fill Bar */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-xs">
-          <div className="flex items-center gap-2 sm:gap-2.5 text-slate-700 font-medium">
-            <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-              <Zap className="w-3.5 h-3.5" />
+        <div className="bg-white border border-[#DEDCD4] overflow-hidden">
+          {/* Entity Type Selector */}
+          <div className="p-5 sm:p-7 border-b border-[#E5E4DE]">
+            <label className="text-sm font-semibold text-[#3B413A] mb-3 block">Which profile do you need?</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {([
+                { type: 'NGO' as const, icon: Building2, label: 'NGO / Shelter', desc: 'Donation alerts' },
+                { type: 'SKILLED_WORKER' as const, icon: Wrench, label: 'Technician', desc: 'Work orders' },
+                { type: 'INDIVIDUAL' as const, icon: UserIcon, label: 'Citizen', desc: 'Community' },
+              ]).map(({ type, icon: Icon, label, desc }) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setEntityType(type)}
+                  className={`p-4 border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D] ${
+                    entityType === type
+                      ? 'border-[#78917D] bg-[#F1F5EF]'
+                      : 'border-[#D6D8D0] hover:border-[#AAB5A8] bg-white'
+                  }`}
+                >
+                  <Icon className={`w-5 h-5 mb-3 ${ entityType === type ? 'text-[#35664D]' : 'text-[#7B8278]' }`} aria-hidden="true" />
+                  <div className={`text-sm font-semibold ${ entityType === type ? 'text-[#294F3B]' : 'text-[#3B413A]' }`}>{label}</div>
+                  <div className="text-xs text-[#73796F] mt-1">{desc}</div>
+                </button>
+              ))}
             </div>
-            <span><strong>1-Click Indore Pre-fills:</strong> Test instantaneous matching without typing</span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickDemoFill('NGO')}
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold border border-emerald-200 rounded-xl transition-all shadow-2xs flex items-center gap-1 text-[11px] sm:text-xs"
-            >
-              <Building2 className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Aastha Vriddhashram (NGO)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemoFill('ELECTRICIAN')}
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold border border-blue-200 rounded-xl transition-all shadow-2xs flex items-center gap-1 text-[11px] sm:text-xs"
-            >
-              <Zap className="w-3.5 h-3.5 text-blue-700" />
-              <span>Vikram Sharma (Electrician)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemoFill('PLUMBER')}
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold border border-amber-200 rounded-xl transition-all shadow-2xs flex items-center gap-1 text-[11px] sm:text-xs"
-            >
-              <Wrench className="w-3.5 h-3.5 text-amber-700" />
-              <span>Rameshwar (Plumber)</span>
-            </button>
-          </div>
-        </div>
 
-        {/* 2-Column Suite: Left Form + Right Live Holographic ID Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
-          {/* Left Form: 7 cols */}
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-4 sm:p-8 shadow-sm space-y-4 sm:space-y-6">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-7 space-y-6">
             {error && (
-              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700">
+              <div className="p-3 bg-[#FBF0EE] border border-[#E5B9B5] text-sm text-[#8B342E] flex items-start gap-2" role="alert">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 {error}
               </div>
             )}
 
-            {/* Entity Type Selection */}
-            <div>
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-3">
-                1. SELECT IDENTITY PROFILE
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEntityType('NGO');
-                    if (!name) setName('Aastha Vriddhashram (Old Age Home)');
-                  }}
-                  className={`p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between ${
-                    entityType === 'NGO'
-                      ? 'border-emerald-600 bg-emerald-50/70 shadow-sm ring-2 ring-emerald-600/30'
-                      : 'border-slate-200 hover:border-slate-300 bg-slate-50/50'
-                  }`}
-                >
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2.5 font-bold">
-                      <Building2 className="w-4 h-4" />
-                    </div>
-                    <div className="font-bold text-sm text-slate-900">Shelter / NGO</div>
-                    <div className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Old Age Home, Children Shelter, Food Bank
-                    </div>
-                  </div>
-                  <div className="mt-3 text-[10px] font-mono text-emerald-700 font-bold flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    <span>Wishlist Alerts</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEntityType('SKILLED_WORKER');
-                    if (!name) setName('Vikram Sharma');
-                  }}
-                  className={`p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between ${
-                    entityType === 'SKILLED_WORKER'
-                      ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-2 ring-blue-600/30'
-                      : 'border-slate-200 hover:border-slate-300 bg-slate-50/50'
-                  }`}
-                >
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center mb-2.5 font-bold">
-                      <Wrench className="w-4 h-4" />
-                    </div>
-                    <div className="font-bold text-sm text-slate-900">Technician</div>
-                    <div className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      Plumber, Electrician, Hardware Tech
-                    </div>
-                  </div>
-                  <div className="mt-3 text-[10px] font-mono text-blue-700 font-bold flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    <span>Work Orders</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEntityType('INDIVIDUAL');
-                    if (!name) setName('Rahul Sharma');
-                  }}
-                  className={`p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between ${
-                    entityType === 'INDIVIDUAL'
-                      ? 'border-slate-800 bg-slate-100 shadow-sm ring-2 ring-slate-800/30'
-                      : 'border-slate-200 hover:border-slate-300 bg-slate-50/50'
-                  }`}
-                >
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-800 flex items-center justify-center mb-2.5 font-bold">
-                      <UserIcon className="w-4 h-4" />
-                    </div>
-                    <div className="font-bold text-sm text-slate-900">Student / Citizen</div>
-                    <div className="text-[11px] text-slate-500 mt-1 leading-snug">
-                      College peer exchange & local lending
-                    </div>
-                  </div>
-                  <div className="mt-3 text-[10px] font-mono text-slate-700 font-bold flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    <span>Peer Network</span>
-                  </div>
-                </button>
+            {/* Common Fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-[#3B413A]">
+                  {entityType === 'NGO' ? 'NGO / Shelter Name' : 'Full Name'} *
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder={entityType === 'NGO' ? 'e.g. Aastha Vriddhashram' : 'Your full name'}
+                  className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                  required
+                />
               </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Type-Specific Fields */}
-              {entityType === 'NGO' && (
-                <div className="p-4 sm:p-5 bg-emerald-50/50 border border-emerald-200 rounded-2xl space-y-4">
-                  <div className="font-bold text-xs uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-emerald-700" />
-                    <span>Shelter Profile & Urgent Wishlist</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Shelter / NGO Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Aastha Vriddhashram"
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Shelter Category
-                      </label>
-                      <select
-                        value={ngoCategory}
-                        onChange={(e) => setNgoCategory(e.target.value)}
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
-                      >
-                        <option value="OLD_AGE_HOME">Old Age Home (Vriddhashram)</option>
-                        <option value="ORPHANAGE">Orphanage & Children Home</option>
-                        <option value="FOOD_RESCUE">Food Rescue & Meal Bank</option>
-                        <option value="CLOTH_BANK">Clothes & Warmth Bank</option>
-                        <option value="EDUCATION">Student Book Bank & Trust</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Wishlist Chips */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-2">
-                      Needed Item Tags (OpenHand will ping your WhatsApp when these are listed):
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {availableWishlistOptions.map((opt) => {
-                        const selected = wishlistTags.includes(opt);
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => handleToggleWishlist(opt)}
-                            className={`px-3 py-1 rounded-xl text-xs font-medium border transition-all ${
-                              selected
-                                ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs font-semibold'
-                                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                            }`}
-                          >
-                            {selected ? '✓ ' : '+ '}
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {entityType === 'SKILLED_WORKER' && (
-                <div className="p-4 sm:p-5 bg-blue-50/50 border border-blue-200 rounded-2xl space-y-4">
-                  <div className="font-bold text-xs uppercase tracking-wider text-blue-950 flex items-center gap-1.5">
-                    <Wrench className="w-4 h-4 text-blue-700" />
-                    <span>Technician Trade & Rates</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Technician Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Rameshwar Kumar"
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Primary Trade / Specialty *
-                      </label>
-                      <select
-                        value={primarySkill}
-                        onChange={(e) => setPrimarySkill(e.target.value)}
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                      >
-                        <option value="PLUMBER">Plumber (Nal Mistri)</option>
-                        <option value="ELECTRICIAN">Certified Electrician (Bijli Mistri)</option>
-                        <option value="HARDWARE">PC, Laptop & Hardware Diagnostics</option>
-                        <option value="CARPENTER">Carpenter (Badhai Mistri)</option>
-                        <option value="APPLIANCE">Cooler & Geyser Repair</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Standard Inspection Fee (₹)
-                      </label>
-                      <input
-                        type="number"
-                        value={visitFee}
-                        onChange={(e) => setVisitFee(Number(e.target.value))}
-                        placeholder="150"
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Experience
-                      </label>
-                      <input
-                        type="text"
-                        value={experience}
-                        onChange={(e) => setExperience(e.target.value)}
-                        placeholder="e.g. 10 years in Indore"
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Key Repair Capabilities
-                    </label>
-                    <input
-                      type="text"
-                      value={workerSpecialization}
-                      onChange={(e) => setWorkerSpecialization(e.target.value)}
-                      placeholder="e.g. MCB tripping, Havells wiring, Sintex tank valves"
-                      className="w-full px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Common Location & Contact */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Contact Email *
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Indore Phone Number *
-                  </label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-[#3B413A]">Contact Email *</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="contact@example.com"
+                  className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-[#3B413A]">Phone Number *</label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-[#7B8278] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     type="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                    onChange={e => setPhone(e.target.value)}
+                    placeholder="+91 98260 XXXXX"
+                    className="w-full min-h-11 pl-9 pr-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
                     required
                   />
                 </div>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Operating Locality / Indore Sector *
-                </label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-[#3B413A]">Locality / Area *</label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <MapPin className="w-4 h-4 text-[#7B8278] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     type="text"
                     value={locality}
-                    onChange={(e) => setLocality(e.target.value)}
-                    placeholder="e.g. Old Palasia / Bhawarkua / SGSITS Campus"
-                    className="w-full pl-10 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                    onChange={e => setLocality(e.target.value)}
+                    placeholder="e.g. Old Palasia, Bhawarkua"
+                    className="w-full min-h-11 pl-9 pr-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
                     required
                   />
                 </div>
               </div>
+            </div>
 
-              {/* Automated WhatsApp Opt-In Module */}
-              <div className="p-4 sm:p-5 bg-gradient-to-br from-emerald-50 to-teal-50/50 border-2 border-emerald-500/40 rounded-2xl space-y-3">
-                <div className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    id="wa_opt_in"
-                    checked={whatsappNotifications}
-                    onChange={(e) => setWhatsappNotifications(e.target.checked)}
-                    className="mt-1 w-4 h-4 text-emerald-700 rounded border-slate-300 focus:ring-emerald-600"
-                  />
-                  <label htmlFor="wa_opt_in" className="cursor-pointer">
-                    <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <Phone className="w-4 h-4 text-emerald-600" />
-                      <span>Instant Automated WhatsApp Alerts</span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                      Receive immediate notification whenever a matching item or request is published in your Indore sector.
-                    </p>
+            {/* NGO Specific */}
+            {entityType === 'NGO' && (
+              <div className="space-y-4 p-4 sm:p-5 bg-[#F7F8F4] border border-[#D8E0D6]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#34523C]">
+                  <Building2 className="w-4 h-4" />
+                  Shelter details
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-[#3B413A]">Organization type</label>
+                    <select
+                      value={ngoCategory}
+                      onChange={e => setNgoCategory(e.target.value)}
+                      className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                    >
+                      {NGO_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-[#3B413A]">
+                      Darpan Unique ID *
+                      <a href="https://ngodarpan.gov.in" target="_blank" rel="noreferrer" className="ml-1.5 text-[#35664D] font-normal hover:underline">Find yours →</a>
+                    </label>
+                    <input
+                      type="text"
+                      value={darpanId}
+                      onChange={e => setDarpanId(e.target.value.toUpperCase())}
+                      placeholder="e.g. MP/2020/0123456"
+                      className="w-full min-h-11 px-3 py-2.5 text-sm font-mono bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                      required
+                    />
+                    <p className="text-xs text-[#73796F]">Use the ID shown on your NGO Darpan registration.</p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-[#3B413A]">Items your organization needs</label>
+                  <div className="flex flex-wrap gap-2">
+                    {WISHLIST_OPTIONS.map(opt => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => handleWishlist(opt)}
+                        className={`px-3 py-1.5 text-xs font-medium border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D] ${
+                          wishlistTags.includes(opt)
+                            ? 'bg-[#35664D] text-white border-[#35664D]'
+                            : 'bg-white text-[#565D55] border-[#D6D8D0] hover:border-[#AAB5A8]'
+                        }`}
+                      >
+                        <span>{opt}</span>
+                        {wishlistTags.includes(opt) && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-[#3B413A]">
+                    Registration certificate <span className="text-[#73796F] font-normal">(optional)</span>
+                  </label>
+                  <label className="flex items-center gap-3 p-3 bg-white border border-dashed border-[#BFC4BA] cursor-pointer hover:border-[#78917D] transition-colors">
+                    <Upload className="w-4 h-4 text-[#7B8278]" aria-hidden="true" />
+                    <span className="text-sm text-[#656B64]">
+                      {regCertFile ? regCertFile.name : 'Upload NGO registration certificate (PDF or image)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={e => setRegCertFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                    />
                   </label>
                 </div>
 
-                {whatsappNotifications && (
-                  <div className="pl-7 pt-1">
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                      WhatsApp Mobile Number:
-                    </label>
+                <div className="flex items-start gap-2 p-3 bg-[#F7F5ED] border border-[#DED8C5]">
+                  <Info className="w-4 h-4 text-[#78683C] shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-xs leading-5 text-[#655B3F]">
+                    Your profile stays pending until an administrator reviews your registration details.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Skilled Worker Specific */}
+            {entityType === 'SKILLED_WORKER' && (
+              <div className="space-y-4 p-4 sm:p-5 bg-[#F7F8F4] border border-[#D8E0D6]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#34523C]">
+                  <Wrench className="w-4 h-4" aria-hidden="true" />
+                  Trade and identity details
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-[#3B413A]">Primary trade *</label>
+                    <select
+                      value={primarySkill}
+                      onChange={e => setPrimarySkill(e.target.value)}
+                      className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                    >
+                      {SKILLS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-[#3B413A]">Visit fee (₹)</label>
                     <input
-                      type="tel"
-                      value={whatsappNumber}
-                      onChange={(e) => setWhatsappNumber(e.target.value)}
-                      placeholder="+91 98260 77112"
-                      className="w-full sm:w-72 px-3 py-1.5 text-xs bg-white border border-emerald-400 rounded-xl focus:outline-none font-mono"
-                      required={whatsappNotifications}
+                      type="number"
+                      value={visitFee}
+                      onChange={e => setVisitFee(Number(e.target.value))}
+                      className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
                     />
                   </div>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <Link to="/login" className="text-xs text-slate-500 hover:text-emerald-800 font-medium">
-                  Already registered? Sign In
-                </Link>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full sm:w-auto px-7 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
-                >
-                  <span>{loading ? 'Generating OpenHand ID...' : 'Generate Civic ID & View Live Matches'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Right Preview: 5 cols - Live Hologram Civic ID Card */}
-          <div className="lg:col-span-5 sticky top-24 space-y-4">
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 px-1">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              <span>DIGITAL IDENTITY PREVIEW</span>
-            </div>
-
-            {/* Premium Digital ID Card */}
-            <div className="relative rounded-xl overflow-hidden bg-slate-900 p-6 text-white border border-slate-800 shadow-xl transition-all">
-              {/* Card Header */}
-              <div className="relative z-10 flex items-center justify-between pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs tracking-tight">
-                    OH
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-sm tracking-tight text-white">OPENHAND CIVIC ID</div>
-                    <div className="text-[9px] font-mono text-emerald-400 uppercase tracking-widest font-semibold">
-                      Indore Verified Member
-                    </div>
-                  </div>
-                </div>
-                <div className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-300">
-                  VERIFIED
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="relative z-10 py-5 space-y-3">
-                <div className="space-y-0.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                    {entityType === 'NGO' ? 'ORGANIZATION NAME' : entityType === 'SKILLED_WORKER' ? 'VERIFIED TECHNICIAN' : 'COMMUNITY MEMBER'}
-                  </div>
-                  <div className="text-lg font-black text-white truncate">
-                    {name || 'Your Profile Name'}
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <label className="text-sm font-medium text-[#3B413A]">Experience</label>
+                    <input
+                      type="text"
+                      value={experience}
+                      onChange={e => setExperience(e.target.value)}
+                      placeholder="e.g. 10 years in Indore"
+                      className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                    />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-300">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="truncate">{locality || 'Indore'}</span>
-                </div>
-
-                {entityType === 'NGO' && (
-                  <div className="pt-2">
-                    <div className="text-[10px] font-mono uppercase text-slate-400 mb-1.5">
-                      ACTIVE WISHLIST ITEMS
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {wishlistTags.length > 0 ? (
-                        wishlistTags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-0.5 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[10px] font-semibold text-emerald-200"
-                          >
-                            {tag}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-[10px] text-slate-500 italic">No tags selected</span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {entityType === 'SKILLED_WORKER' && (
-                  <div className="pt-2 flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/10">
+                {/* Offline Aadhaar XML Verification */}
+                <div className="space-y-3 p-4 bg-white border border-[#D6D8D0]">
+                  <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] font-mono text-slate-400">TRADE</div>
-                      <div className="text-xs font-bold text-white">{primarySkill}</div>
+                      <div className="text-sm font-semibold text-[#303A32]">Aadhaar identity verification</div>
+                      <div className="text-xs text-[#73796F] mt-0.5">Offline XML verification</div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-[10px] font-mono text-slate-400">VISIT FEE</div>
-                      <div className="text-xs font-bold text-emerald-400">₹{visitFee}</div>
-                    </div>
+                    {aadhaarVerified && (
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#35664D] bg-[#F1F5EF] px-2.5 py-1 border border-[#D8E0D6]">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Verified
+                      </div>
+                    )}
                   </div>
-                )}
 
-                {whatsappNotifications && (
-                  <div className="pt-2 flex items-center justify-between text-[11px] text-emerald-300 bg-emerald-950/60 p-2.5 rounded-xl border border-emerald-500/30">
-                    <div className="flex items-center gap-1.5 font-medium">
-                      <Phone className="w-3 h-3 text-emerald-400" />
-                      <span>WhatsApp Alert:</span>
-                      <span className="font-mono">{whatsappNumber}</span>
+                  {!aadhaarVerified ? (
+                    <div className="space-y-3">
+                      <div className="p-3 bg-[#F7F8F4] text-xs text-[#565D55] space-y-1">
+                        <div className="font-semibold text-[#3B413A]">Get your offline Aadhaar XML</div>
+                        <ol className="space-y-1 pl-4 list-decimal">
+                          <li>Visit <a href="https://myaadhaar.uidai.gov.in" target="_blank" rel="noreferrer" className="text-[#35664D] hover:underline">myaadhaar.uidai.gov.in</a></li>
+                          <li>Login → Select "Offline e-KYC"</li>
+                          <li>Set a 4-digit share code & download the zip file</li>
+                          <li>Upload below with your share code</li>
+                        </ol>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="flex items-center gap-2 p-3 bg-white border border-dashed border-[#BFC4BA] cursor-pointer hover:border-[#78917D] transition-colors">
+                          <Upload className="w-4 h-4 text-[#7B8278]" aria-hidden="true" />
+                          <span className="text-xs text-[#656B64]">
+                            {aadhaarFile ? aadhaarFile.name : 'Upload Aadhaar XML zip'}
+                          </span>
+                          <input
+                            type="file"
+                            accept=".zip"
+                            onChange={e => setAadhaarFile(e.target.files?.[0] || null)}
+                            className="hidden"
+                          />
+                        </label>
+                        <div className="space-y-1">
+                          <input
+                            type="text"
+                            value={aadhaarShareCode}
+                            onChange={e => setAadhaarShareCode(e.target.value)}
+                            maxLength={4}
+                            placeholder="4-digit share code"
+                            className="w-full min-h-11 px-3 py-2.5 text-sm font-mono bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D] text-center tracking-widest"
+                          />
+                        </div>
+                      </div>
+
+                      {aadhaarError && (
+                        <div className="text-xs text-rose-600 flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {aadhaarError}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleAadhaarVerify}
+                        disabled={aadhaarLoading || !aadhaarFile}
+                        className="w-full min-h-11 py-2.5 bg-[#35664D] hover:bg-[#294F3B] disabled:opacity-50 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D]"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        {aadhaarLoading ? 'Verifying...' : 'Verify Aadhaar Identity'}
+                      </button>
+
+                      <p className="text-xs leading-5 text-[#73796F] text-center">
+                        Your Aadhaar number is never stored. Only your verification status is saved.
+                      </p>
                     </div>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  </div>
-                )}
-              </div>
-
-              {/* Card Footer: Identity verification badge */}
-              <div className="relative z-10 pt-3 border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <div className="flex items-center gap-1.5 text-emerald-400">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Civic Verified</span>
+                  ) : (
+                    <div className="text-sm text-[#35664D] flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Identity verified successfully. Your Aadhaar data has been discarded.
+                    </div>
+                  )}
                 </div>
-                <span>ID: OH-{Math.abs(locality.length * 8274).toString().padStart(6, '0')}</span>
               </div>
+            )}
+
+            {/* WhatsApp Alerts */}
+            <div className="p-4 bg-[#F7F8F4] border border-[#D8E0D6] space-y-3">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={whatsappNotifications}
+                  onChange={e => setWhatsappNotifications(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-[#35664D]"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-[#303A32]">Enable WhatsApp alerts</div>
+                  <div className="text-xs leading-5 text-[#656B64] mt-0.5">Receive notifications for matching items or work in your area.</div>
+                </div>
+              </label>
+              {whatsappNotifications && (
+                <input
+                  type="tel"
+                  value={whatsappNumber || phone}
+                  onChange={e => setWhatsappNumber(e.target.value)}
+                  placeholder="WhatsApp number (+91 XXXXX XXXXX)"
+                  className="w-full min-h-11 px-3 py-2.5 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:ring-2 focus:ring-[#35664D]/15 focus:border-[#35664D]"
+                />
+              )}
             </div>
 
-            {/* Trust badge below card */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 space-y-1.5 shadow-2xs">
-              <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Zero Brokerage Guarantee</span>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-500">
-                OpenHand never charges commission on trades or donations. Registered IDs receive priority matching and direct contact buttons.
-              </p>
-            </div>
-          </div>
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full min-h-12 bg-[#35664D] hover:bg-[#294F3B] disabled:opacity-50 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D]"
+            >
+              {loading ? 'Creating your ID...' : (
+                entityType === 'NGO' ? 'Submit NGO Registration' :
+                entityType === 'SKILLED_WORKER' ? 'Create Technician ID' :
+                'Create Community ID'
+              )}
+              {!loading && <ArrowRight className="w-4 h-4" />}
+            </button>
+
+            <p className="text-center text-xs text-[#73796F]">
+              Already registered? <Link to="/login" className="text-[#35664D] font-semibold hover:underline">Sign in</Link>
+            </p>
+          </form>
         </div>
       </div>
     </div>

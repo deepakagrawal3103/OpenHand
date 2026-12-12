@@ -29,6 +29,7 @@ import { DonationPage } from './pages/DonationPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { CreateIdPage } from './pages/CreateIdPage';
 import { MyMatchesPage } from './pages/MyMatchesPage';
+import { AdminVerificationPage } from './pages/AdminVerificationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -53,6 +54,7 @@ export function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/live" element={<LiveRadarPage />} />
+                <Route path="/admin/verify" element={<AdminVerificationPage />} />
 
                 {/* Onboarding Routes */}
                 <Route path="/onboarding/role" element={<OnboardingRolePage />} />

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   Search,
   Plus,
+  ArrowRight,
   BookOpen,
   Laptop,
   Bike,
@@ -33,6 +34,12 @@ import { useLocality } from '../context/LocalityContext';
 import { WhatsAppShareModal, ShareData } from '../components/ui/WhatsAppShareModal';
 import { ReviewModal } from '../components/ui/ReviewModal';
 
+const formatINR = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
+
 export interface MarketItem {
   id: string;
   title: string;
@@ -51,6 +58,7 @@ export interface MarketItem {
   imageUrl: string;
   postedAt: string;
   isSold?: boolean;
+  isDemo?: boolean;
 }
 
 const INITIAL_ITEMS: MarketItem[] = [
@@ -257,15 +265,67 @@ const INITIAL_ITEMS: MarketItem[] = [
   },
 ];
 
+const DEMO_ITEMS: MarketItem[] = [
+  {
+    id: 'demo-books',
+    title: 'Second-hand engineering textbooks',
+    category: 'BOOKS',
+    listingType: 'SALE',
+    price: 450,
+    condition: 'Good',
+    description: 'Sample listing for preview. Replace with a real listing before sharing the marketplace.',
+    sellerName: 'Demo listing',
+    sellerContact: '',
+    location: 'Indore (demo)',
+    distance: '',
+    imageUrl: 'https://images.unsplash.com/photo-1520467795206-62e33627e6ce?auto=format&fit=crop&fm=jpg&q=80&w=900',
+    postedAt: 'Demo data',
+    isDemo: true,
+  },
+  {
+    id: 'demo-walker',
+    title: 'Folding mobility walker',
+    category: 'MEDICAL_RENTAL',
+    listingType: 'RENT',
+    price: 60,
+    rentalPeriod: 'day',
+    securityDeposit: 500,
+    condition: 'Good',
+    description: 'Sample rental listing for preview. Item details and availability are not verified.',
+    sellerName: 'Demo listing',
+    sellerContact: '',
+    location: 'Indore (demo)',
+    distance: '',
+    imageUrl: 'https://images.unsplash.com/photo-1753698136604-ecdc2d419601?auto=format&fit=crop&fm=jpg&q=80&w=900',
+    postedAt: 'Demo data',
+    isDemo: true,
+  },
+  {
+    id: 'demo-tools',
+    title: 'Cordless drill and bit set',
+    category: 'TOOLS',
+    listingType: 'RENT',
+    price: 120,
+    rentalPeriod: 'day',
+    condition: 'Fair',
+    description: 'Sample rental listing for preview. Item details and availability are not verified.',
+    sellerName: 'Demo listing',
+    sellerContact: '',
+    location: 'Indore (demo)',
+    distance: '',
+    imageUrl: 'https://images.unsplash.com/photo-1770763233593-74dfd0da7bf0?auto=format&fit=crop&fm=jpg&q=80&w=900',
+    postedAt: 'Demo data',
+    isDemo: true,
+  },
+];
+
 export const MarketplacePage: React.FC = () => {
   const { user, switchPersona } = useAuth();
   const navigate = useNavigate();
   const {
-    selectedLocality,
     radiusKm,
     setRadiusKm,
     currentLocalityInfo,
-    getDistanceLabel,
     isWithinRadius,
   } = useLocality();
 
@@ -278,7 +338,16 @@ export const MarketplacePage: React.FC = () => {
 
   const [items, setItems] = useState<MarketItem[]>(() => {
     const saved = localStorage.getItem('openhand_marketplace_items_v2');
-    return saved ? JSON.parse(saved) : INITIAL_ITEMS;
+    if (!saved) return DEMO_ITEMS;
+    try {
+      const parsed = JSON.parse(saved);
+      const savedItems = Array.isArray(parsed)
+        ? parsed.filter((item: MarketItem) => !/^(rent-[1-6]|m-[1-6])$/.test(item.id) && !item.isDemo)
+        : [];
+      return savedItems.length > 0 ? savedItems : DEMO_ITEMS;
+    } catch {
+      return DEMO_ITEMS;
+    }
   });
 
   const [modeFilter, setModeFilter] = useState<'ALL' | 'SALE' | 'RENT'>('ALL');
@@ -313,8 +382,8 @@ export const MarketplacePage: React.FC = () => {
     condition: 'Like New',
     description: '',
     sellerName: user?.name || '',
-    sellerContact: user?.phone || '+91 98260 12345',
-    location: 'Geeta Bhawan, Indore',
+    sellerContact: user?.phone || '',
+    location: '',
     imageUrl: '',
   });
 
@@ -335,21 +404,6 @@ export const MarketplacePage: React.FC = () => {
     e.preventDefault();
     if (!newItem.title || !newItem.price) return;
 
-    let defaultImage = 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=700&auto=format&fit=crop&q=80';
-    if (newItem.category === 'BOOKS') {
-      defaultImage = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=700&auto=format&fit=crop&q=80';
-    } else if (newItem.category === 'ELECTRONICS') {
-      defaultImage = 'https://images.unsplash.com/photo-1553406830-ef2513450d76?w=700&auto=format&fit=crop&q=80';
-    } else if (newItem.category === 'TOOLS') {
-      defaultImage = 'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=700&auto=format&fit=crop&q=80';
-    } else if (newItem.category === 'EVENT_GEAR') {
-      defaultImage = 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=700&auto=format&fit=crop&q=80';
-    } else if (newItem.category === 'MOBILITY') {
-      defaultImage = 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=700&auto=format&fit=crop&q=80';
-    } else if (newItem.category === 'MEDICAL_RENTAL') {
-      defaultImage = 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=700&auto=format&fit=crop&q=80';
-    }
-
     const created: MarketItem = {
       id: `${newItem.listingType.toLowerCase()}-${Date.now()}`,
       title: newItem.title,
@@ -359,16 +413,16 @@ export const MarketplacePage: React.FC = () => {
       rentalPeriod: newItem.listingType === 'RENT' ? newItem.rentalPeriod : undefined,
       securityDeposit: newItem.securityDeposit ? Number(newItem.securityDeposit) : undefined,
       condition: newItem.condition,
-      description: newItem.description || (newItem.listingType === 'RENT' ? 'Available for immediate rental in clean condition.' : 'Pre-owned item in good working order.'),
-      sellerName: newItem.sellerName || 'Indore Resident',
-      sellerContact: newItem.sellerContact || '+91 98260 00000',
-      location: newItem.location || 'Indore',
-      distance: '0.4 km away',
-      imageUrl: newItem.imageUrl || defaultImage,
+      description: newItem.description,
+      sellerName: newItem.sellerName,
+      sellerContact: newItem.sellerContact,
+      location: newItem.location,
+      distance: '',
+      imageUrl: newItem.imageUrl,
       postedAt: 'Just now',
     };
 
-    const updated = [created, ...items];
+    const updated = [created, ...items.filter((item) => !item.isDemo)];
     setItems(updated);
     localStorage.setItem('openhand_marketplace_items_v2', JSON.stringify(updated));
     setIsModalOpen(false);
@@ -383,7 +437,7 @@ export const MarketplacePage: React.FC = () => {
       description: '',
       sellerName: '',
       sellerContact: '',
-      location: 'Geeta Bhawan, Indore',
+      location: '',
       imageUrl: '',
     });
   };
@@ -406,56 +460,56 @@ export const MarketplacePage: React.FC = () => {
   });
 
   return (
-    <div className="bg-[#F8FAFC] text-slate-900 min-h-screen font-sans w-full">
+      <div className="bg-[#F5F2EC] text-[#242923] min-h-screen font-sans w-full">
       {/* 1. HEADER BANNER */}
-      <div className="bg-white border-b border-slate-200 py-4 sm:py-8 px-3.5 sm:px-8 lg:px-12 xl:px-16">
+      <div className="bg-[#F5F2EC] border-b border-[#DEDCD4] py-6 sm:py-10 px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-[1560px] w-full mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold mb-1.5 sm:mb-3">
-              <ShoppingBag className="w-3.5 h-3.5 text-emerald-700" />
-              <span>OpenHand Community Marketplace & Rental Hub</span>
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#35664D] mb-2 sm:mb-3">
+              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+              <span>Community marketplace</span>
             </div>
-            <h1 className="text-xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Buy, Sell & Rent Pre-Owned Gear
+            <h1 className="text-3xl sm:text-4xl font-semibold text-[#242923] tracking-tight">
+              Buy, sell, or rent an item
             </h1>
-            <p className="text-xs sm:text-base text-slate-600 mt-1 sm:mt-2 max-w-3xl leading-relaxed">
-              Buy or sell used books, calculators, and cycles, or <strong>rent uncommon equipment</strong> like <strong>wheelchairs, walkers, medical gear, rotary drills, and projectors</strong> from neighbours for a few days at nominal rates.
+            <p className="text-sm sm:text-base text-[#656B64] mt-2 max-w-3xl leading-relaxed">
+              Sample listings are for preview only. Your listings are saved in this browser; a shared marketplace feed isn’t connected yet.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <button
               onClick={handleOpenListModal}
-              className="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 shrink-0"
+              className="w-full sm:w-auto min-h-11 px-5 sm:px-6 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D]"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>+ List for Sale or Rent</span>
+              <span>List an item</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* 2. MODE SWITCHER (ALL / FOR SALE / FOR RENT) & HIGHLIGHT BAR */}
-      <div className="bg-emerald-50/50 border-b border-emerald-100 py-2.5 sm:py-3 px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="bg-[#EAE8DF] border-b border-[#DEDCD4] py-3 px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-[1560px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           {/* Mode Switcher (Horizontal Swipe on Phone) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs overflow-x-auto no-scrollbar max-w-full">
+          <div className="flex items-center gap-1 sm:gap-2 bg-white p-1 border border-[#D6D8D0] overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Listing type">
             <button
               onClick={() => setModeFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 modeFilter === 'ALL'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#35664D] text-white'
+                  : 'text-[#565D55] hover:bg-[#F1F5EF]'
               }`}
             >
               All Items ({items.length})
             </button>
             <button
               onClick={() => setModeFilter('RENT')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 modeFilter === 'RENT'
-                  ? 'bg-indigo-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#35664D] text-white'
+                  : 'text-[#565D55] hover:bg-[#F1F5EF]'
               }`}
             >
               <Repeat className="w-3.5 h-3.5" />
@@ -463,10 +517,10 @@ export const MarketplacePage: React.FC = () => {
             </button>
             <button
               onClick={() => setModeFilter('SALE')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 modeFilter === 'SALE'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#35664D] text-white'
+                  : 'text-[#565D55] hover:bg-[#F1F5EF]'
               }`}
             >
               <Tag className="w-3.5 h-3.5" />
@@ -474,36 +528,36 @@ export const MarketplacePage: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-emerald-950 font-medium text-[11px] sm:text-xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+          <div className="flex items-center gap-2 text-[#565D55] font-medium text-xs">
+            <MapPin className="w-4 h-4 text-[#35664D] shrink-0" />
             <span>
-              <strong>Rent instead of buying:</strong> Wheelchairs, walkers & heavy tools from ₹30/day.
+              Browsing: <strong>{currentLocalityInfo.name}</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* 3. SEARCH & CATEGORY FILTER BAR */}
-      <div className="sticky top-16 z-30 bg-[#F8FAFC]/95 backdrop-blur-md border-b border-slate-200/80 py-3 sm:py-4 px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="sticky top-16 z-30 bg-[#F5F2EC] border-b border-[#DEDCD4] py-3 sm:py-4 px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-[1560px] w-full mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#73796F] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search wheelchairs, walkers, tools, books, cycles..."
-                className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600 shadow-2xs font-medium"
+                className="w-full min-h-11 pl-10 pr-4 py-2 text-sm bg-white border border-[#CBCDC4] focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15 font-medium"
               />
             </div>
 
             {/* Locality Radius Slider */}
-            <div className="flex items-center justify-between sm:justify-start gap-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs shrink-0">
+            <div className="flex items-center justify-between sm:justify-start gap-2 text-xs font-medium text-[#565D55] bg-white border border-[#D6D8D0] px-3 py-1.5 shrink-0">
               <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>Radius:</span>
+                <MapPin className="w-3.5 h-3.5 text-[#35664D] shrink-0" aria-hidden="true" />
+                <span>Approx. range:</span>
                 <input
                   type="range"
                   min="1"
@@ -511,11 +565,11 @@ export const MarketplacePage: React.FC = () => {
                   step="1"
                   value={radiusKm}
                   onChange={(e) => setRadiusKm(Number(e.target.value))}
-                  className="accent-emerald-700 cursor-pointer w-16"
+                  className="accent-[#35664D] cursor-pointer w-16"
                 />
-                <span className="font-bold text-slate-900">{radiusKm} km</span>
+                <span className="font-semibold text-[#303A32]">{radiusKm} km</span>
               </div>
-              <span className="text-[11px] px-2 py-0.5 bg-emerald-50 text-emerald-800 rounded font-semibold border border-emerald-200 truncate max-w-[110px]">
+              <span className="text-[11px] px-2 py-0.5 bg-[#F1F5EF] text-[#34523C] font-semibold border border-[#D8E0D6] truncate max-w-[110px]">
                 {currentLocalityInfo.name}
               </span>
             </div>
@@ -536,10 +590,10 @@ export const MarketplacePage: React.FC = () => {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
+                className={`px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors shrink-0 ${
                   selectedCategory === cat.id
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                    ? 'bg-[#35664D] text-white'
+                    : 'bg-white border border-[#D6D8D0] text-[#565D55] hover:bg-[#F1F5EF]'
                 }`}
               >
                 {cat.label}
@@ -548,7 +602,7 @@ export const MarketplacePage: React.FC = () => {
           </div>
 
           {/* Price Slider */}
-          <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs">
+          <div className="hidden xl:flex items-center gap-3 text-xs font-medium text-[#565D55] bg-white border border-[#D6D8D0] px-3 py-1.5">
             <span>Max Budget:</span>
             <input
               type="range"
@@ -557,31 +611,41 @@ export const MarketplacePage: React.FC = () => {
               step="50"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="accent-emerald-700 cursor-pointer w-24"
+              className="accent-[#35664D] cursor-pointer w-24"
             />
-            <span className="font-bold text-slate-900">₹{maxPrice}</span>
+            <span className="font-semibold text-[#303A32]">{formatINR.format(maxPrice)}</span>
           </div>
         </div>
       </div>
 
       {/* 4. LISTINGS GRID */}
-      <div className="max-w-[1560px] w-full mx-auto px-3.5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10">
-        <div className="flex items-center justify-between mb-4 sm:mb-6 text-xs text-slate-600">
-          <span className="font-semibold text-slate-900">
-            Showing {filteredItems.length} {modeFilter === 'RENT' ? 'rental' : modeFilter === 'SALE' ? 'for-sale' : 'active'} items in Indore
+      <div className="max-w-[1560px] w-full mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10">
+        <div className="flex items-center justify-between mb-4 sm:mb-6 text-sm text-[#656B64]">
+          <span className="font-semibold text-[#303A32]">
+            {filteredItems.length} {modeFilter === 'RENT' ? 'rental' : modeFilter === 'SALE' ? 'for-sale' : ''} listings
           </span>
-          <span className="hidden sm:inline-block text-slate-500">Zero commission • Direct neighbourhood handoff</span>
+          <span className="hidden sm:inline-block text-[#73796F]">Contact sellers directly</span>
         </div>
 
         {filteredItems.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 text-center max-w-md mx-auto my-8 sm:my-12 space-y-4">
-            <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-500 mx-auto flex items-center justify-center font-bold">
-              ?
+          <div className="bg-white border border-[#DEDCD4] p-8 sm:p-12 text-left max-w-lg mx-auto my-8 sm:my-12 space-y-4">
+            <div className="w-11 h-11 bg-[#F1F5EF] text-[#35664D] flex items-center justify-center">
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">No items found</h3>
-            <p className="text-xs text-slate-600">
-              Try adjusting your search query, category, or rental filter.
+            <h3 className="text-lg font-semibold text-[#242923]">{items.length === 0 ? 'No listings yet' : 'No matching listings'}</h3>
+            <p className="text-sm leading-6 text-[#656B64]">
+              {items.length === 0
+                ? 'Listings you create are saved in this browser. Shared marketplace listings are not connected yet.'
+                : 'Try clearing your search or changing the item type, category, area, or price range.'}
             </p>
+            {items.length === 0 ? (
+              <button
+                onClick={handleOpenListModal}
+                className="px-4 py-2.5 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm"
+              >
+                List an item
+              </button>
+            ) : (
             <button
               onClick={() => {
                 setSearchQuery('');
@@ -589,54 +653,67 @@ export const MarketplacePage: React.FC = () => {
                 setModeFilter('ALL');
                 setMaxPrice(5000);
               }}
-              className="px-4 py-2 bg-emerald-700 text-white font-bold text-xs rounded-lg"
+              className="px-4 py-2.5 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm"
             >
               Reset Filters
             </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                className="bg-white border border-[#DEDCD4] overflow-hidden transition-colors flex flex-col justify-between group hover:border-[#BFC4BA]"
               >
                 <div>
                   {/* Photo Container */}
-                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#EAE8DF] flex items-center justify-center">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-[#697568]" role="img" aria-label={`No photo provided for ${item.title}`}>
+                        <ShoppingBag className="h-7 w-7" aria-hidden="true" />
+                        <span className="text-xs font-medium">No photo provided</span>
+                      </div>
+                    )}
+
+                    {item.isDemo && item.imageUrl && (
+                      <span className="absolute bottom-2.5 left-2.5 px-2 py-1 bg-white/95 text-[#565D55] text-[10px] font-semibold uppercase tracking-wider border border-[#DEDCD4]">
+                        Demo photo
+                      </span>
+                    )}
 
                     {/* Top Badges */}
                     <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 flex flex-wrap items-center gap-1.5">
                       {item.listingType === 'RENT' ? (
-                        <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-indigo-900/90 backdrop-blur-md rounded-md text-[10px] font-mono text-white font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                          <Repeat className="w-3 h-3 text-indigo-300" />
+                        <span className="px-2 sm:px-2.5 py-1 bg-[#35664D] text-[10px] text-white font-semibold uppercase tracking-wider flex items-center gap-1">
+                          <Repeat className="w-3 h-3 text-white/80" />
                           <span>FOR RENT</span>
                         </span>
                       ) : (
-                        <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 bg-emerald-900/90 backdrop-blur-md rounded-md text-[10px] font-mono text-white font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                          <Tag className="w-3 h-3 text-emerald-300" />
+                        <span className="px-2 sm:px-2.5 py-1 bg-[#35664D] text-[10px] text-white font-semibold uppercase tracking-wider flex items-center gap-1">
+                          <Tag className="w-3 h-3 text-white/80" />
                           <span>FOR SALE</span>
                         </span>
                       )}
 
-                      <span className="px-1.5 sm:px-2 py-0.5 bg-black/60 backdrop-blur-md text-white rounded text-[10px] font-bold">
+                      <span className="px-1.5 sm:px-2 py-0.5 bg-[#303A32] text-white text-[10px] font-semibold">
                         {item.condition}
                       </span>
                     </div>
 
                     {/* Price Pill */}
-                    <div className={`absolute bottom-2.5 sm:bottom-3 right-2.5 sm:right-3 px-2 sm:px-2.5 py-0.5 sm:py-1 backdrop-blur-md rounded-lg text-white font-black text-xs sm:text-sm shadow-sm ${
-                      item.listingType === 'RENT' ? 'bg-indigo-900/95' : 'bg-emerald-900/95'
-                    }`}>
+                    <div className="absolute bottom-2.5 sm:bottom-3 right-2.5 sm:right-3 px-2.5 py-1 bg-white text-[#242923] font-semibold text-sm border border-[#DEDCD4]">
                       {item.listingType === 'RENT' ? (
-                        <span>₹{item.price} <span className="text-[10px] font-normal text-indigo-200">/{item.rentalPeriod || 'day'}</span></span>
+                        <span>{formatINR.format(item.price)} <span className="text-xs font-normal text-[#656B64]">/{item.rentalPeriod || 'day'}</span></span>
                       ) : (
-                        <span>₹{item.price}</span>
+                        <span>{formatINR.format(item.price)}</span>
                       )}
                     </div>
                   </div>
@@ -644,53 +721,49 @@ export const MarketplacePage: React.FC = () => {
                   {/* Body Details */}
                   <div className="p-3.5 sm:p-5 space-y-2 sm:space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-bold text-base text-slate-900 leading-snug line-clamp-2">
+                      <h3 className="font-semibold text-base text-[#242923] leading-snug line-clamp-2">
                         {item.title}
                       </h3>
                     </div>
 
                     {/* Rent Specific Info: Deposit */}
                     {item.listingType === 'RENT' && item.securityDeposit && (
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-semibold">
-                        <ShieldCheck className="w-3 h-3 text-indigo-600" />
-                        <span>Refundable Deposit: ₹{item.securityDeposit}</span>
+                      <div className="inline-flex items-center gap-1.5 px-2 py-1 bg-[#F1F5EF] text-[#34523C] border border-[#D8E0D6] text-xs font-medium">
+                        <ShieldCheck className="w-3 h-3 text-[#35664D]" />
+                        <span>Refundable deposit: {formatINR.format(item.securityDeposit)}</span>
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {item.description}
+                    <p className="text-sm text-[#656B64] line-clamp-2 leading-relaxed">
+                      {item.description || 'No description provided.'}
                     </p>
 
-                    <div className="pt-2 flex items-center gap-2 text-xs text-slate-500">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                      <span className="truncate">{item.location}</span>
-                      <span>•</span>
-                      <span className="font-mono text-emerald-800 font-bold shrink-0 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
-                        {getDistanceLabel(item.location)}
-                      </span>
+                    <div className="pt-2 flex items-center gap-2 text-xs text-[#656B64]">
+                      <MapPin className="w-3.5 h-3.5 text-[#35664D] shrink-0" aria-hidden="true" />
+                      <span className="truncate">{item.location || 'Location not provided'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer Action */}
-                <div className="p-4 pt-3 border-t border-slate-100 mt-2 space-y-2.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <div className="p-4 pt-3 border-t border-[#E5E4DE] mt-2 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs text-[#73796F]">
                     <div>
-                      Owner: <span className="font-bold text-slate-800">{item.sellerName}</span>
+                      Listed by: <span className="font-semibold text-[#303A32]">{item.sellerName || 'Name not provided'}</span>
                     </div>
-                    <button
+                    {!item.isDemo && <button
                       type="button"
                       onClick={() => setReviewTarget({
                         id: item.id,
                         name: item.sellerName,
                         role: item.listingType === 'RENT' ? 'Rental Owner' : 'Seller'
                       })}
-                      className="text-slate-600 hover:text-amber-600 font-semibold flex items-center gap-1 transition-colors"
+                      className="text-[#565D55] hover:text-[#35664D] font-semibold flex items-center gap-1 transition-colors"
                       title="Rate or endorse community member"
                     >
-                      <Star className="w-3 h-3 text-amber-500 fill-amber-400" />
+                      <Star className="w-3 h-3 text-[#697568]" />
                       <span>Endorse</span>
-                    </button>
+                    </button>}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -706,7 +779,7 @@ export const MarketplacePage: React.FC = () => {
                         sellerOrContact: item.sellerName,
                         details: item.description,
                       })}
-                      className="p-2.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl transition-colors border border-slate-200 flex items-center justify-center shrink-0"
+                      className="p-2.5 bg-white hover:bg-[#F1F5EF] text-[#565D55] hover:text-[#294F3B] transition-colors border border-[#D6D8D0] flex items-center justify-center shrink-0"
                       title="Share to Hostel / WhatsApp Group"
                     >
                       <Share2 className="w-3.5 h-3.5" />
@@ -714,11 +787,7 @@ export const MarketplacePage: React.FC = () => {
 
                     <button
                       onClick={() => setActiveItem(item)}
-                      className={`flex-1 py-2.5 text-white font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs ${
-                        item.listingType === 'RENT'
-                          ? 'bg-indigo-700 hover:bg-indigo-800'
-                          : 'bg-emerald-700 hover:bg-emerald-800'
-                      }`}
+                      className="flex-1 min-h-10 py-2.5 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>{item.listingType === 'RENT' ? 'Rent Item' : 'Buy Item'}</span>
@@ -733,68 +802,68 @@ export const MarketplacePage: React.FC = () => {
 
       {/* 5. POST ITEM MODAL (SALE OR RENT) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#18221B]/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#DEDCD4] max-w-lg w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+              className="absolute top-5 right-5 text-[#73796F] hover:text-[#242923] p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="mb-6">
-              <span className="text-[11px] font-mono text-emerald-800 font-bold uppercase tracking-wider">
-                COMMUNITY MARKETPLACE & RENTAL
+              <span className="text-xs text-[#35664D] font-semibold uppercase tracking-[0.12em]">
+                Community marketplace
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
-                List an Item for Sale or Rent
+              <h2 className="text-2xl font-semibold text-[#242923] mt-1">
+                List an item
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
-                Sell your old books and cycles, or put uncommon items like walkers, wheelchairs, tools, and projectors on rent.
+              <p className="text-sm leading-5 text-[#656B64] mt-2">
+                Add the details someone needs to arrange a handoff.
               </p>
             </div>
 
             <form onSubmit={handleCreateListing} className="space-y-4 text-xs font-medium">
               {/* Listing Purpose Switcher */}
               <div>
-                <label className="block text-slate-700 font-bold mb-1.5">What would you like to do? *</label>
+                <label className="block text-sm font-semibold text-[#3B413A] mb-2">What would you like to do?</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setNewItem({ ...newItem, listingType: 'RENT', category: 'MEDICAL_RENTAL' })}
-                    className={`py-2.5 px-3 rounded-xl border text-left font-bold transition-all flex items-center gap-2 ${
+                    className={`py-3 px-3 border text-left font-semibold transition-colors flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D] ${
                       newItem.listingType === 'RENT'
-                        ? 'bg-indigo-50 border-indigo-600 text-indigo-900 ring-2 ring-indigo-600'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'bg-[#F1F5EF] border-[#78917D] text-[#294F3B]'
+                        : 'border-[#D6D8D0] text-[#565D55] hover:bg-[#F7F8F4]'
                     }`}
                   >
-                    <Repeat className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <Repeat className="w-4 h-4 text-[#35664D] shrink-0" aria-hidden="true" />
                     <div>
                       <div className="text-xs">Put On Rent</div>
-                      <div className="text-[10px] text-slate-500 font-normal">Wheelchair, Walker, Tools...</div>
+                      <div className="text-xs text-[#73796F] font-normal">Set a rental rate and period</div>
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setNewItem({ ...newItem, listingType: 'SALE', category: 'BOOKS' })}
-                    className={`py-2.5 px-3 rounded-xl border text-left font-bold transition-all flex items-center gap-2 ${
+                    className={`py-3 px-3 border text-left font-semibold transition-colors flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D] ${
                       newItem.listingType === 'SALE'
-                        ? 'bg-emerald-50 border-emerald-600 text-emerald-900 ring-2 ring-emerald-600'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        ? 'bg-[#F1F5EF] border-[#78917D] text-[#294F3B]'
+                        : 'border-[#D6D8D0] text-[#565D55] hover:bg-[#F7F8F4]'
                     }`}
                   >
-                    <Tag className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <Tag className="w-4 h-4 text-[#35664D] shrink-0" aria-hidden="true" />
                     <div>
                       <div className="text-xs">Sell Item</div>
-                      <div className="text-[10px] text-slate-500 font-normal">Books, Calculator, Cycles...</div>
+                      <div className="text-xs text-[#73796F] font-normal">Set a sale price</div>
                     </div>
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Item Title *</label>
+                <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Item title *</label>
                 <input
                   type="text"
                   required
@@ -805,19 +874,19 @@ export const MarketplacePage: React.FC = () => {
                   }
                   value={newItem.title}
                   onChange={(e) => setNewItem({ ...newItem, title: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white outline-none focus:border-emerald-600 font-medium"
+                  className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] text-sm bg-white focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15 font-medium"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Category *</label>
+                  <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Category *</label>
                   <select
                     value={newItem.category}
                     onChange={(e) =>
                       setNewItem({ ...newItem, category: e.target.value as MarketItem['category'] })
                     }
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs font-medium"
+                    className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] bg-white text-sm font-medium focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                   >
                     <option value="MEDICAL_RENTAL">Medical & Mobility (Wheelchair/Walker)</option>
                     <option value="TOOLS">Heavy Tools & Workshop</option>
@@ -830,7 +899,7 @@ export const MarketplacePage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">
+                  <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">
                     {newItem.listingType === 'RENT' ? 'Rental Rate (₹) *' : 'Selling Price (₹) *'}
                   </label>
                   <input
@@ -839,20 +908,20 @@ export const MarketplacePage: React.FC = () => {
                     placeholder={newItem.listingType === 'RENT' ? 'e.g. 50' : 'e.g. 350'}
                     value={newItem.price}
                     onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white outline-none focus:border-emerald-600 font-bold text-slate-900"
+                    className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] text-sm bg-white focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15 font-semibold text-[#242923]"
                   />
                 </div>
               </div>
 
               {/* Rent-Specific Inputs */}
               {newItem.listingType === 'RENT' && (
-                <div className="grid grid-cols-2 gap-3 p-3 bg-indigo-50/60 rounded-xl border border-indigo-200">
+                <div className="grid grid-cols-2 gap-3 p-3 bg-[#F7F8F4] border border-[#D8E0D6]">
                   <div>
-                    <label className="block text-indigo-900 font-bold mb-1">Rental Period</label>
+                    <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Rental period</label>
                     <select
                       value={newItem.rentalPeriod}
                       onChange={(e) => setNewItem({ ...newItem, rentalPeriod: e.target.value as 'day' | 'month' })}
-                      className="w-full p-2 border border-indigo-200 rounded-lg bg-white text-xs font-semibold text-indigo-950"
+                      className="w-full min-h-11 px-3 py-2 border border-[#CBCDC4] bg-white text-sm font-medium text-[#303A32] focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                     >
                       <option value="day">Per Day (Daily Rate)</option>
                       <option value="month">Per Month (Monthly Rate)</option>
@@ -860,30 +929,30 @@ export const MarketplacePage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-indigo-900 font-bold mb-1">Refundable Deposit (₹)</label>
+                    <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Refundable deposit (₹)</label>
                     <input
                       type="number"
                       placeholder="e.g. 500"
                       value={newItem.securityDeposit}
                       onChange={(e) => setNewItem({ ...newItem, securityDeposit: e.target.value })}
-                      className="w-full p-2 border border-indigo-200 rounded-lg bg-white text-xs font-semibold text-indigo-950"
+                      className="w-full min-h-11 px-3 py-2 border border-[#CBCDC4] bg-white text-sm font-medium text-[#303A32] focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Condition</label>
+                <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Condition</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['Like New', 'Good', 'Fair'] as const).map((cond) => (
                     <button
                       type="button"
                       key={cond}
                       onClick={() => setNewItem({ ...newItem, condition: cond })}
-                      className={`py-2 rounded-lg text-xs font-bold border transition-all ${
+                      className={`min-h-10 py-2 text-sm font-semibold border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35664D] ${
                         newItem.condition === cond
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#35664D] text-white border-[#35664D]'
+                          : 'bg-white border-[#D6D8D0] text-[#565D55] hover:bg-[#F7F8F4]'
                       }`}
                     >
                       {cond}
@@ -893,7 +962,7 @@ export const MarketplacePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Description</label>
+                <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Description</label>
                 <textarea
                   rows={3}
                   placeholder={
@@ -903,44 +972,45 @@ export const MarketplacePage: React.FC = () => {
                   }
                   value={newItem.description}
                   onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none focus:border-emerald-600"
+                  className="w-full px-3 py-2.5 border border-[#CBCDC4] bg-white text-sm focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Your Name *</label>
+                  <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Your name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Aman Sharma"
                     value={newItem.sellerName}
                     onChange={(e) => setNewItem({ ...newItem, sellerName: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                    className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] bg-white text-sm focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Phone / WhatsApp *</label>
+                  <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Phone / WhatsApp *</label>
                   <input
                     type="text"
                     required
                     placeholder="+91 98260 XXXXX"
                     value={newItem.sellerContact}
                     onChange={(e) => setNewItem({ ...newItem, sellerContact: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                    className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] bg-white text-sm focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Pickup Campus / Area in Indore</label>
+                <label className="block text-sm font-semibold text-[#3B413A] mb-1.5">Pickup area in Indore *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Geeta Bhawan, Old Palasia, or SGSITS Campus"
+                  required
+                  placeholder="Enter a neighbourhood or landmark"
                   value={newItem.location}
                   onChange={(e) => setNewItem({ ...newItem, location: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                  className="w-full min-h-11 px-3 py-2.5 border border-[#CBCDC4] bg-white text-sm focus:outline-none focus:border-[#35664D] focus:ring-2 focus:ring-[#35664D]/15"
                 />
               </div>
 
@@ -948,13 +1018,13 @@ export const MarketplacePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs"
+                  className="flex-1 min-h-11 py-3 bg-white hover:bg-[#F7F8F4] border border-[#D6D8D0] text-[#3B413A] font-semibold text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-md"
+                  className="flex-1 min-h-11 py-3 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm"
                 >
                   Publish Listing
                 </button>
@@ -966,11 +1036,11 @@ export const MarketplacePage: React.FC = () => {
 
       {/* 6. CONTACT OWNER / SELLER POPUP */}
       {activeItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#18221B]/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#DEDCD4] max-w-md w-full p-6 relative space-y-4">
             <button
               onClick={() => setActiveItem(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1"
+              className="absolute top-4 right-4 text-[#73796F] hover:text-[#242923] p-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -978,119 +1048,114 @@ export const MarketplacePage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${
-                  activeItem.listingType === 'RENT'
-                    ? 'bg-indigo-100 text-indigo-900 border border-indigo-200'
-                    : 'bg-emerald-100 text-emerald-900 border border-emerald-200'
+                  'bg-[#F1F5EF] text-[#34523C] border border-[#D8E0D6]'
                 }`}>
                   {activeItem.listingType === 'RENT' ? 'AVAILABLE FOR RENT' : 'FOR SALE'}
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">#{activeItem.id}</span>
+                <span className="text-xs text-[#73796F]">{activeItem.isDemo ? 'Demo listing' : 'Listing'}</span>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mt-2">
+              <h3 className="text-xl font-semibold text-[#242923] mt-2">
                 {activeItem.title}
               </h3>
-              <div className="text-2xl font-black text-slate-900 mt-1 flex items-baseline gap-1.5">
-                <span>₹{activeItem.price}</span>
+              <div className="text-2xl font-semibold text-[#242923] mt-1 flex items-baseline gap-1.5">
+                <span>{formatINR.format(activeItem.price)}</span>
                 {activeItem.listingType === 'RENT' && (
-                  <span className="text-xs font-normal text-slate-500">/{activeItem.rentalPeriod || 'day'}</span>
+                  <span className="text-xs font-normal text-[#656B64]">/{activeItem.rentalPeriod || 'day'}</span>
                 )}
               </div>
             </div>
 
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+            <div className="p-4 bg-[#F7F8F4] border border-[#D8E0D6] space-y-2 text-sm">
               {activeItem.listingType === 'RENT' && activeItem.securityDeposit && (
-                <div className="flex justify-between pb-2 border-b border-slate-200">
-                  <span className="text-slate-500">Security Deposit:</span>
-                  <span className="font-bold text-indigo-800">₹{activeItem.securityDeposit} (Refundable)</span>
+                <div className="flex justify-between pb-2 border-b border-[#DEDCD4]">
+                  <span className="text-[#656B64]">Security deposit:</span>
+                  <span className="font-semibold text-[#303A32]">{formatINR.format(activeItem.securityDeposit)} (refundable)</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-500">{activeItem.listingType === 'RENT' ? 'Owner:' : 'Seller:'}</span>
-                <span className="font-bold text-slate-900">{activeItem.sellerName}</span>
+                <span className="text-[#656B64]">{activeItem.listingType === 'RENT' ? 'Owner:' : 'Seller:'}</span>
+                <span className="font-semibold text-[#303A32]">{activeItem.sellerName || 'Name not provided'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Location:</span>
-                <span className="font-bold text-slate-900">{activeItem.location}</span>
+                <span className="text-[#656B64]">Location:</span>
+                <span className="font-semibold text-[#303A32]">{activeItem.location || 'Location not provided'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Distance:</span>
-                <span className="font-bold text-emerald-700">{activeItem.distance}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Phone / WhatsApp:</span>
-                <span className="font-mono font-bold text-slate-900">{activeItem.sellerContact}</span>
+                <span className="text-[#656B64]">Phone / WhatsApp:</span>
+                <span className="font-mono font-semibold text-[#303A32]">{activeItem.sellerContact || 'Contact not provided'}</span>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50/50 p-3 rounded-lg border border-slate-100">
-              {activeItem.description}
+            <p className="text-sm text-[#656B64] leading-relaxed bg-white p-3 border border-[#E5E4DE]">
+              {activeItem.description || 'No description provided.'}
             </p>
 
-            <div className="flex gap-2 pt-1">
-              <a
-                href={`https://wa.me/${activeItem.sellerContact.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                  activeItem.listingType === 'RENT'
-                    ? `Hi ${activeItem.sellerName}, I saw your listing for RENT on OpenHand: "${activeItem.title}" at ₹${activeItem.price}/${activeItem.rentalPeriod || 'day'}. Is it currently available for rental?`
-                    : `Hi ${activeItem.sellerName}, I am interested in buying your OpenHand listing: "${activeItem.title}" for ₹${activeItem.price}. Is it still available?`
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className={`flex-1 py-3 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors ${
-                  activeItem.listingType === 'RENT'
-                    ? 'bg-indigo-700 hover:bg-indigo-800'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
-                }`}
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>{activeItem.listingType === 'RENT' ? 'Rent via WhatsApp' : 'Message on WhatsApp'}</span>
-              </a>
-              <a
-                href={`tel:${activeItem.sellerContact}`}
-                className="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center"
-                title="Call Directly"
-              >
-                <Phone className="w-4 h-4" />
-              </a>
-            </div>
+            {activeItem.sellerContact ? (
+              <div className="flex gap-2 pt-1">
+                <a
+                  href={`https://wa.me/${activeItem.sellerContact.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    activeItem.listingType === 'RENT'
+                      ? `Hi ${activeItem.sellerName}, I saw your listing for rent on OpenHand: "${activeItem.title}" at ${formatINR.format(activeItem.price)}/${activeItem.rentalPeriod || 'day'}. Is it currently available?`
+                      : `Hi ${activeItem.sellerName}, I am interested in your OpenHand listing: "${activeItem.title}" for ${formatINR.format(activeItem.price)}. Is it still available?`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 min-h-11 py-3 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>{activeItem.listingType === 'RENT' ? 'Rent via WhatsApp' : 'Message on WhatsApp'}</span>
+                </a>
+                <a
+                  href={`tel:${activeItem.sellerContact}`}
+                  className="px-4 py-3 bg-[#303A32] hover:bg-[#242923] text-white font-semibold text-sm flex items-center justify-center"
+                  title="Call directly"
+                  aria-label="Call seller"
+                >
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </div>
+            ) : (
+              <p className="text-sm text-[#73796F]">Contact details are unavailable for this listing.</p>
+            )}
           </div>
         </div>
       )}
 
       {/* 7. LOGIN REQUIRED MODAL DIALOG */}
       {authModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-[#18221B]/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#DEDCD4] max-w-md w-full p-6 sm:p-8 relative space-y-5">
             <button
               onClick={() => setAuthModalOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+              className="absolute top-5 right-5 text-[#73796F] hover:text-[#242923] p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="text-center space-y-2">
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/80 mx-auto flex items-center justify-center shadow-xs">
+              <div className="w-12 h-12 bg-[#F1F5EF] text-[#35664D] border border-[#D8E0D6] mx-auto flex items-center justify-center">
                 <Lock className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-extrabold text-slate-900">
+              <h3 className="text-xl font-semibold text-[#242923]">
                 Login Required to List
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-                To keep our community marketplace trusted and scam-free, you must be signed in before posting items for sale or rent.
+              <p className="text-sm text-[#656B64] leading-relaxed max-w-sm mx-auto">
+                Sign in before posting an item. Your listing will be saved in this browser.
               </p>
             </div>
 
             <div className="space-y-3 pt-2">
               <button
                 onClick={() => navigate('/login', { state: { from: '/marketplace' } })}
-                className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs sm:text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
+                className="w-full min-h-11 py-3 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
               >
                 <span>Go to Sign In Page</span>
-                <span className="text-emerald-300">→</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block font-bold text-center">
-                  Or Instant Demo Sign-In
+              <div className="p-3 bg-[#F7F8F4] border border-[#D8E0D6] space-y-2">
+                <span className="text-xs text-[#73796F] uppercase tracking-[0.1em] block font-semibold text-center">
+                  Or try a demo account
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -1099,12 +1164,12 @@ export const MarketplacePage: React.FC = () => {
                       setAuthModalOpen(false);
                       setIsModalOpen(true);
                     }}
-                    className="p-2 bg-white hover:bg-emerald-50 text-slate-900 rounded-lg border border-slate-200 text-left transition-colors flex items-center gap-2"
+                    className="p-2.5 bg-white hover:bg-[#F1F5EF] text-[#303A32] border border-[#D6D8D0] text-left transition-colors flex items-center gap-2"
                   >
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <UserCheck className="w-3.5 h-3.5 text-[#35664D] shrink-0" />
                     <div>
                       <div className="text-xs font-bold leading-tight">Priya Sharma</div>
-                      <div className="text-[10px] text-slate-400">Student</div>
+                      <div className="text-xs text-[#73796F]">Student</div>
                     </div>
                   </button>
 
@@ -1114,20 +1179,20 @@ export const MarketplacePage: React.FC = () => {
                       setAuthModalOpen(false);
                       setIsModalOpen(true);
                     }}
-                    className="p-2 bg-white hover:bg-emerald-50 text-slate-900 rounded-lg border border-slate-200 text-left transition-colors flex items-center gap-2"
+                    className="p-2.5 bg-white hover:bg-[#F1F5EF] text-[#303A32] border border-[#D6D8D0] text-left transition-colors flex items-center gap-2"
                   >
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <UserCheck className="w-3.5 h-3.5 text-[#35664D] shrink-0" />
                     <div>
                       <div className="text-xs font-bold leading-tight">Aarav Patel</div>
-                      <div className="text-[10px] text-slate-400">Helper</div>
+                      <div className="text-xs text-[#73796F]">Helper</div>
                     </div>
                   </button>
                 </div>
               </div>
 
-              <div className="text-center text-xs text-slate-500 pt-1">
+              <div className="text-center text-sm text-[#656B64] pt-1">
                 Don't have an account?{' '}
-                <Link to="/signup" className="text-emerald-700 font-bold hover:underline">
+                <Link to="/signup" className="text-[#35664D] font-semibold hover:underline">
                   Sign up for free
                 </Link>
               </div>

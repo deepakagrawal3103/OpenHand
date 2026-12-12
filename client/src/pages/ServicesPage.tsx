@@ -47,7 +47,7 @@ const SERVICE_PROVIDERS: ServiceProvider[] = [
     id: 's-1',
     name: 'Rameshwar "Ramesh" Kumar',
     category: 'PLUMBER',
-    categoryTitle: 'Plumber & Sanitary Specialist (Nal Mistri)',
+    categoryTitle: 'Plumber & Sanitary Specialist',
     rating: 4.9,
     reviewsCount: 84,
     visitFee: 150,
@@ -63,7 +63,7 @@ const SERVICE_PROVIDERS: ServiceProvider[] = [
     id: 's-2',
     name: 'Vikram Sharma',
     category: 'ELECTRICIAN',
-    categoryTitle: 'Certified Electrician & Bijli Mistri',
+    categoryTitle: 'Certified Electrician',
     rating: 4.8,
     reviewsCount: 112,
     visitFee: 200,
@@ -93,9 +93,9 @@ const SERVICE_PROVIDERS: ServiceProvider[] = [
   },
   {
     id: 's-4',
-    name: 'Mohan Lal Mistri',
+    name: 'Mohan Lal',
     category: 'CARPENTER',
-    categoryTitle: 'Carpenter & Furniture Repair (Badhai Mistri)',
+    categoryTitle: 'Carpenter & Furniture Repair Specialist',
     rating: 4.7,
     reviewsCount: 56,
     visitFee: 200,
@@ -246,12 +246,12 @@ export const ServicesPage: React.FC = () => {
   });
 
   return (
-    <div className="bg-[#F8FAFC] text-slate-900 min-h-screen font-sans w-full">
+    <div className="bg-[#F5F2EC] text-[#242923] min-h-screen font-sans w-full">
       {/* Automated WhatsApp Alert Toast */}
       {waJobToast && (
-        <div className="sticky top-16 z-40 bg-[#075E54] text-white py-3 px-4 shadow-md flex items-center justify-between">
+        <div className="sticky top-16 z-40 bg-[#303A32] text-white py-3 px-4 flex items-center justify-between">
           <div className="max-w-7xl mx-auto flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
-            <MessageSquare className="w-4 h-4 text-emerald-300 shrink-0" />
+            <MessageSquare className="w-4 h-4 text-[#B9CBB7] shrink-0" />
             <span>{waJobToast}</span>
           </div>
           <button
@@ -264,25 +264,25 @@ export const ServicesPage: React.FC = () => {
       )}
 
       {/* 1. HEADER BANNER */}
-      <div className="bg-white border-b border-slate-200 py-4 sm:py-8 px-3.5 sm:px-8 lg:px-12 xl:px-16">
+      <div className="bg-[#F5F2EC] border-b border-[#DEDCD4] py-6 sm:py-10 px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-[1560px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold mb-1.5 sm:mb-3">
-              <Wrench className="w-3.5 h-3.5 text-emerald-700" />
-              <span>OpenHand Verified Local Services</span>
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#35664D] mb-2 sm:mb-3">
+              <Wrench className="w-4 h-4" aria-hidden="true" />
+              <span>Local services</span>
             </div>
-            <h1 className="text-xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Find Trusted Plumbers, Electricians & Technicians
+            <h1 className="text-3xl sm:text-4xl font-semibold text-[#242923] tracking-tight">
+              Find a local service professional
             </h1>
-            <p className="text-xs sm:text-base text-slate-600 mt-1 sm:mt-2 max-w-3xl leading-relaxed">
-              Tap leaking in hostel? Fan not spinning? PC not booting before exams? Hire verified local workers and technicians nearby with transparent visit fees and zero commission markup.
+            <p className="text-sm sm:text-base text-[#656B64] mt-2 max-w-3xl leading-relaxed">
+              Find nearby tradespeople, compare their services and visit fees, or post a repair request.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <button
               onClick={() => setIsPostJobModalOpen(true)}
-              className="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 shrink-0"
+              className="w-full sm:w-auto min-h-11 px-5 sm:px-6 py-2.5 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shrink-0"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Post a Work Request</span>
@@ -292,31 +292,31 @@ export const ServicesPage: React.FC = () => {
       </div>
 
       {/* 2. CATEGORY TABS & SEARCH */}
-      <div className="sticky top-16 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-slate-200/80 py-3 sm:py-4 px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="sticky top-16 z-30 bg-[#F5F2EC] border-b border-[#DEDCD4] py-3 sm:py-4 px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-[1560px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
           {/* Mode Switcher */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start overflow-x-auto no-scrollbar max-w-full">
+          <div className="flex items-center gap-1.5 sm:gap-2 bg-[#EAE8DF] p-1 border border-[#DEDCD4] self-start overflow-x-auto no-scrollbar max-w-full">
             <button
               onClick={() => setActiveTab('PROVIDERS')}
-              className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 ${
+              className={`px-3 sm:px-4 py-2 text-sm font-semibold transition-colors flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'PROVIDERS'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#242923]'
+                  : 'text-[#656B64] hover:text-[#242923]'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Verified Mistri ({SERVICE_PROVIDERS.length})</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#35664D]" />
+              <span>Verified Service Professionals ({SERVICE_PROVIDERS.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('POSTED_JOBS')}
-              className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 ${
+              className={`px-3 sm:px-4 py-2 text-sm font-semibold transition-colors flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'POSTED_JOBS'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#242923]'
+                  : 'text-[#656B64] hover:text-[#242923]'
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-emerald-700" />
+              <Clock className="w-3.5 h-3.5 text-[#35664D]" />
               <span>Work Requests ({jobs.length})</span>
             </button>
           </div>
@@ -324,19 +324,19 @@ export const ServicesPage: React.FC = () => {
           {activeTab === 'PROVIDERS' && (
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 justify-end">
               <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#73796F] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search plumber, electrician, PC..."
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-emerald-600 font-medium"
+                  className="w-full min-h-10 pl-9 pr-3 py-2 text-sm bg-white border border-[#D6D8D0] outline-none focus:border-[#35664D] font-medium"
                 />
               </div>
 
-              <div className="flex items-center justify-between sm:justify-start gap-2.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs shrink-0">
+              <div className="flex items-center justify-between sm:justify-start gap-2.5 text-sm font-medium text-[#656B64] bg-white border border-[#D6D8D0] px-3 py-1.5 shrink-0">
                 <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-[#35664D] shrink-0" />
                   <span>Radius:</span>
                   <input
                     type="range"
@@ -345,11 +345,11 @@ export const ServicesPage: React.FC = () => {
                     step="1"
                     value={radiusKm}
                     onChange={(e) => setRadiusKm(Number(e.target.value))}
-                    className="accent-emerald-700 cursor-pointer w-16"
+                    className="accent-[#35664D] cursor-pointer w-16"
                   />
-                  <span className="font-bold text-slate-900">{radiusKm} km</span>
+                  <span className="font-semibold text-[#242923]">{radiusKm} km</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 bg-emerald-50 text-emerald-800 rounded font-semibold border border-emerald-200 truncate max-w-[110px]">
+                <span className="text-xs px-2 py-1 bg-[#F1F5EF] text-[#35664D] font-semibold border border-[#D8E0D6] truncate max-w-[110px]">
                   {currentLocalityInfo.name}
                 </span>
               </div>
@@ -366,10 +366,10 @@ export const ServicesPage: React.FC = () => {
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
+                    className={`px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors shrink-0 ${
                       selectedCategory === cat.id
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-[#35664D] text-white'
+                        : 'bg-white border border-[#D6D8D0] text-[#303A32] hover:bg-[#F7F8F4]'
                     }`}
                   >
                     {cat.label}
@@ -383,9 +383,9 @@ export const ServicesPage: React.FC = () => {
 
       {/* 3. TAB 1: SERVICE PROVIDERS LIST */}
       {activeTab === 'PROVIDERS' && (
-        <div className="max-w-[1560px] mx-auto px-3.5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10 space-y-4 sm:space-y-6">
-          <div className="flex items-center justify-between text-xs text-slate-600">
-            <span className="font-semibold text-slate-900">
+        <div className="max-w-[1560px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10 space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between text-sm text-[#656B64]">
+            <span className="font-semibold text-[#303A32]">
               Trusted Local Handymen & Specialists in Indore (~0.5 - 2.5 km)
             </span>
             <span className="hidden sm:inline-block text-emerald-700 font-semibold">Verified ID & Phone • Direct Connect</span>
@@ -395,7 +395,7 @@ export const ServicesPage: React.FC = () => {
             {filteredProviders.map((provider) => (
               <div
                 key={provider.id}
-                className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-3 sm:space-y-4"
+                className="bg-white border border-[#DEDCD4] p-4 sm:p-6 transition-colors hover:border-[#BFC4BA] flex flex-col justify-between space-y-3 sm:space-y-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -403,52 +403,52 @@ export const ServicesPage: React.FC = () => {
                       <img
                         src={provider.avatarUrl}
                         alt={provider.name}
-                        className="w-12 h-12 rounded-xl object-cover border border-slate-200"
+                        className="w-12 h-12 object-cover border border-[#DEDCD4]"
                       />
                       <div>
-                        <h3 className="font-bold text-base text-slate-900 leading-tight">
+                        <h3 className="font-semibold text-base text-[#242923] leading-tight">
                           {provider.name}
                         </h3>
-                        <span className="text-xs font-semibold text-emerald-800">
+                        <span className="text-xs font-semibold text-[#35664D]">
                           {provider.categoryTitle}
                         </span>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <div className="text-xs font-mono font-bold text-slate-900">
+                      <div className="text-sm font-semibold text-[#242923]">
                         ₹{provider.visitFee}
                       </div>
                       <span className="text-[10px] text-slate-400 block">Inspection Fee</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-600 pt-3 mt-3 border-t border-slate-100">
-                    <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <div className="flex items-center justify-between text-xs text-[#656B64] pt-3 mt-3 border-t border-[#E8E6DE]">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#35664D]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>Verified Professional</span>
                     </div>
-                    <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="text-xs font-medium text-[#73796F] bg-[#F7F8F4] px-2 py-1 border border-[#E8E6DE]">
                       {provider.experience}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
+                  <p className="text-sm text-[#656B64] mt-2.5 leading-relaxed line-clamp-2">
                     {provider.specialization}
                   </p>
 
-                  <div className="pt-2 flex items-center justify-between text-xs text-slate-500">
+                  <div className="pt-2 flex items-center justify-between text-xs text-[#73796F]">
                     <span className="truncate flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-700 shrink-0" />
+                      <MapPin className="w-3 h-3 text-[#35664D] shrink-0" />
                       {provider.location}
                     </span>
-                    <span className="font-bold text-emerald-800 shrink-0 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                    <span className="font-semibold text-[#35664D] shrink-0 bg-[#F1F5EF] px-2 py-1 border border-[#D8E0D6]">
                       {getDistanceLabel(provider.location)}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                <div className="pt-3 border-t border-[#E8E6DE] flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShareModalData({
@@ -459,7 +459,7 @@ export const ServicesPage: React.FC = () => {
                       details: `${provider.categoryTitle} • ${provider.specialization}`,
                       sellerOrContact: provider.phone,
                     })}
-                    className="p-2.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl transition-colors border border-slate-200 shrink-0"
+                    className="p-2.5 bg-white hover:bg-[#F1F5EF] text-[#455347] border border-[#D6D8D0] transition-colors shrink-0"
                     title="Share to Hostel or Society WhatsApp Group"
                   >
                     <Share2 className="w-4 h-4" />
@@ -467,7 +467,7 @@ export const ServicesPage: React.FC = () => {
 
                   <a
                     href={`tel:${provider.phone}`}
-                    className="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                    className="flex-1 min-h-10 py-2.5 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Call Now</span>
@@ -476,10 +476,10 @@ export const ServicesPage: React.FC = () => {
                     href={`https://wa.me/${provider.phone.replace(/[^0-9]/g, '')}?text=Hi+${encodeURIComponent(provider.name)}%2C+I+found+your+profile+on+OpenHand+Services+and+need+assistance.`}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition-colors"
+                    className="p-2.5 bg-white hover:bg-[#F1F5EF] border border-[#D6D8D0] text-[#455347] transition-colors"
                     title="WhatsApp"
                   >
-                    <MessageCircle className="w-4 h-4 text-emerald-700" />
+                    <MessageCircle className="w-4 h-4 text-[#35664D]" />
                   </a>
                 </div>
               </div>
@@ -490,61 +490,61 @@ export const ServicesPage: React.FC = () => {
 
       {/* 4. TAB 2: POSTED WORK REQUESTS */}
       {activeTab === 'POSTED_JOBS' && (
-        <div className="max-w-[1560px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-10 space-y-6">
-          <div className="flex items-center justify-between text-xs text-slate-600">
-            <span className="font-semibold text-slate-900">
+        <div className="max-w-[1560px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10 space-y-6">
+          <div className="flex items-center justify-between text-sm text-[#656B64]">
+            <span className="font-semibold text-[#303A32]">
               Citizens and students looking for immediate assistance
             </span>
             <button
               onClick={() => setIsPostJobModalOpen(true)}
-              className="text-emerald-700 font-bold hover:underline"
+              className="text-[#35664D] font-semibold hover:underline"
             >
               + Post New Work Request
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {jobs.map((job) => (
               <div
                 key={job.id}
-                className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4"
+                className="bg-white border border-[#DEDCD4] p-5 sm:p-6 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold rounded-md uppercase">
+                    <span className="px-2.5 py-1 bg-[#F1F5EF] text-[#35664D] border border-[#D8E0D6] text-xs font-semibold uppercase">
                       {job.category}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">{job.postedAt}</span>
                   </div>
 
-                  <h3 className="font-bold text-base text-slate-900">{job.title}</h3>
+                  <h3 className="font-semibold text-base text-[#242923]">{job.title}</h3>
 
                   <div className="flex items-center gap-4 text-xs font-semibold">
-                    <span className="text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+                    <span className="text-[#35664D] bg-[#F1F5EF] px-2.5 py-1 border border-[#D8E0D6]">
                       Budget: {job.budget}
                     </span>
-                    <span className="text-red-700 bg-red-50 px-2.5 py-1 rounded border border-red-200 text-[10px] font-bold uppercase">
+                    <span className="text-[#7A4A3A] bg-[#F7EFEA] px-2.5 py-1 border border-[#E7D6CC] text-xs font-semibold uppercase">
                       {job.urgency.replace('_', ' ')}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#656B64] leading-relaxed">
                     {job.description}
                   </p>
 
-                  <div className="text-xs text-slate-500 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-700" />
+                  <div className="text-sm text-[#73796F] flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#35664D]" />
                     <span>{job.location}</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="pt-3 border-t border-[#E8E6DE] flex items-center justify-between">
                   <div className="text-xs">
-                    Posted by: <span className="font-bold text-slate-800">{job.requesterName}</span>
+                    Posted by: <span className="font-semibold text-[#303A32]">{job.requesterName}</span>
                   </div>
                   <a
                     href={`tel:${job.requesterContact}`}
-                    className="px-4 py-2 bg-slate-900 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
+                    className="min-h-10 px-4 py-2 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm transition-colors flex items-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Contact / Accept Work</span>
@@ -558,47 +558,47 @@ export const ServicesPage: React.FC = () => {
 
       {/* 5. POST WORK REQUEST MODAL */}
       {isPostJobModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#18221B]/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#DEDCD4] max-w-lg w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsPostJobModalOpen(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+              className="absolute top-5 right-5 text-[#73796F] hover:text-[#242923] p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="mb-6">
-              <span className="text-[11px] font-mono text-emerald-800 font-bold uppercase tracking-wider">
+              <span className="text-xs text-[#35664D] font-semibold uppercase tracking-wider">
                 COMMUNITY TASK ASSISTANCE
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
+              <h2 className="text-2xl font-semibold text-[#242923] mt-1">
                 Post a Work Request
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-sm text-[#656B64] mt-1">
                 Describe what you need fixed (plumber, electrician, technician) and connect with someone nearby.
               </p>
             </div>
 
             <form onSubmit={handleCreateJob} className="space-y-4 text-xs font-medium">
               <div>
-                <label className="block text-slate-700 font-bold mb-1">What work do you need? *</label>
+                <label className="block text-[#303A32] font-semibold mb-1">What work do you need? *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Need plumber for bathroom water leakage"
                   value={newJob.title}
                   onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white outline-none focus:border-emerald-600 font-medium"
+                  className="w-full min-h-11 p-2.5 border border-[#D6D8D0] text-sm bg-[#F7F8F4] focus:bg-white outline-none focus:border-[#35664D] font-medium"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Service Type *</label>
+                  <label className="block text-[#303A32] font-semibold mb-1">Service Type *</label>
                   <select
                     value={newJob.category}
                     onChange={(e) => setNewJob({ ...newJob, category: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs font-medium"
+                    className="w-full min-h-11 p-2.5 border border-[#D6D8D0] bg-[#F7F8F4] text-sm font-medium"
                   >
                     <option value="PLUMBER">Plumber / Water</option>
                     <option value="ELECTRICIAN">Electrician / Wiring</option>
@@ -610,29 +610,29 @@ export const ServicesPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Expected Budget</label>
+                  <label className="block text-[#303A32] font-semibold mb-1">Expected Budget</label>
                   <input
                     type="text"
                     placeholder="e.g. ₹200"
                     value={newJob.budget}
                     onChange={(e) => setNewJob({ ...newJob, budget: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                    className="w-full min-h-11 p-2.5 border border-[#D6D8D0] text-sm bg-[#F7F8F4]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Urgency</label>
+                <label className="block text-[#303A32] font-semibold mb-1">Urgency</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['URGENT_NOW', 'TODAY', 'FLEXIBLE'] as const).map((urg) => (
                     <button
                       type="button"
                       key={urg}
                       onClick={() => setNewJob({ ...newJob, urgency: urg })}
-                      className={`py-2 rounded-lg text-[11px] font-bold border transition-all ${
+                      className={`min-h-10 py-2 text-xs font-semibold border transition-colors ${
                         newJob.urgency === urg
-                          ? 'bg-emerald-700 text-white border-emerald-700'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#35664D] text-white border-[#35664D]'
+                          : 'bg-[#F7F8F4] border-[#D6D8D0] text-[#303A32] hover:bg-[#EAE8DF]'
                       }`}
                     >
                       {urg.replace('_', ' ')}
@@ -642,50 +642,50 @@ export const ServicesPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Details & Problem Description</label>
+                <label className="block text-[#303A32] font-semibold mb-1">Details & Problem Description</label>
                 <textarea
                   rows={3}
                   placeholder="Describe the issue, room number, or specific tools required..."
                   value={newJob.description}
                   onChange={(e) => setNewJob({ ...newJob, description: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none focus:border-emerald-600"
+                  className="w-full p-2.5 border border-[#D6D8D0] bg-[#F7F8F4] focus:bg-white outline-none focus:border-[#35664D]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Your Name *</label>
+                  <label className="block text-[#303A32] font-semibold mb-1">Your Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Rahul Sharma"
                     value={newJob.requesterName}
                     onChange={(e) => setNewJob({ ...newJob, requesterName: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                    className="w-full min-h-11 p-2.5 border border-[#D6D8D0] bg-[#F7F8F4]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Phone / WhatsApp *</label>
+                  <label className="block text-[#303A32] font-semibold mb-1">Phone / WhatsApp *</label>
                   <input
                     type="text"
                     required
                     placeholder="+91 98260 XXXXX"
                     value={newJob.requesterContact}
                     onChange={(e) => setNewJob({ ...newJob, requesterContact: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                    className="w-full min-h-11 p-2.5 border border-[#D6D8D0] bg-[#F7F8F4]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Exact Address / Campus Area</label>
+                <label className="block text-[#303A32] font-semibold mb-1">Exact Address / Campus Area</label>
                 <input
                   type="text"
                   placeholder="e.g. SGSITS Hostel 2, Room 108, Indore"
                   value={newJob.location}
                   onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
-                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50"
+                  className="w-full min-h-11 p-2.5 border border-[#D6D8D0] bg-[#F7F8F4]"
                 />
               </div>
 
@@ -693,13 +693,13 @@ export const ServicesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsPostJobModalOpen(false)}
-                  className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs"
+                  className="flex-1 min-h-11 py-3 bg-[#EAE8DF] hover:bg-[#DEDCD4] text-[#303A32] font-semibold text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-md"
+                  className="flex-1 min-h-11 py-3 bg-[#35664D] hover:bg-[#294F3B] text-white font-semibold text-sm"
                 >
                   Post Work Request
                 </button>
